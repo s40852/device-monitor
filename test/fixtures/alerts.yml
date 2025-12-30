@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  metric: one
+  threshold: 9.99
+  alert_type: MyString
+  status: MyString
+  message: MyText
+  triggered_at: 2025-12-08 12:44:32
+
+two:
+  metric: two
+  threshold: 9.99
+  alert_type: MyString
+  status: MyString
+  message: MyText
+  triggered_at: 2025-12-08 12:44:32

@@ -1,0 +1,45 @@
+<div style="padding: 40px; max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+    <div>
+      <h1 style="margin: 0; font-size: 2rem; font-weight: 700;">Kategorie urządzeń</h1>
+      <p style="margin: 5px 0 0 0; color: var(--text-muted);">Zarządzaj słownikiem typów urządzeń</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <%= link_to "Powrót", root_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+      <%= link_to "Dodaj kategorię", new_category_path, class: "btn", style: "padding: 10px 20px; background: var(--primary); color: white;" %>
+    </div>
+  </div>
+
+  <div class="card" style="overflow: hidden;">
+    <table style="width: 100%;">
+      <thead>
+        <tr style="background: var(--bg-body);">
+          <th>Nazwa</th>
+          <th>Kolor</th>
+          <th>Liczba urządzeń</th>
+          <th style="text-align: right;">Akcje</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @categories.each do |category| %>
+          <tr>
+            <td>
+              <span style="font-weight: 600;"><%= category.name %></span>
+            </td>
+            <td>
+              <span style="display: inline-block; width: 20px; height: 20px; background-color: <%= category.color %>; border-radius: 4px; vertical-align: middle; margin-right: 8px;"></span>
+              <span style="font-family: monospace; color: var(--text-muted);"><%= category.color %></span>
+            </td>
+            <td><%= category.devices.count %></td>
+            <td style="text-align: right;">
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <%= link_to "Edytuj", edit_category_path(category), class: "btn", style: "padding: 6px 12px; font-size: 0.75rem; background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border-light);" %>
+                <%= button_to "Usuń", category_path(category), method: :delete, data: { confirm: "Czy na pewno?" }, class: "btn", style: "padding: 6px 12px; font-size: 0.75rem; background: var(--bg-body); color: var(--danger); border: 1px solid var(--border-light);" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

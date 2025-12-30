@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  metric: one
+  value: 9.99
+  recorded_at: 2025-12-08 11:50:13
+
+two:
+  metric: two
+  value: 9.99
+  recorded_at: 2025-12-08 11:50:13

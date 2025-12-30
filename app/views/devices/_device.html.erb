@@ -1,0 +1,11 @@
+<%= tag.tr id: dom_id(device), style: "border-bottom: 1px solid #dee2e6;" do %>
+  <td style="padding: 15px;"><%= device.name %></td>
+  <td style="padding: 15px; font-family: monospace;"><%= device.ip_address %></td>
+  <td style="padding: 15px;"><%= device.location %></td>
+  <td style="padding: 15px;"><span style="padding: 5px 10px; background: <%= device.status == 'active' ? '#28a745' : '#dc3545' %>; color: white; border-radius: 3px;"><%= device.status_pl %></span></td>
+  <td style="padding: 15px;">
+    <%= link_to "Pokaż", device_path(device), style: "margin-right: 10px; text-decoration: none;" %>
+    <%= link_to "Edytuj", edit_device_path(device), style: "margin-right: 10px; text-decoration: none;" %>
+    <%= button_to "Usuń", device_path(device), method: :delete, data: { confirm: "Czy na pewno?" }, style: "display: inline; border: none; background: none; cursor: pointer; color: #dc3545;" %>
+  </td>
+<% end %>

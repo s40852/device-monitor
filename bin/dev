@@ -1,0 +1,4 @@
+#!/usr/bin/env ruby
+# Uzywamy bundle exec, zeby miec 100% pewnosci, ze gem jest zaladowany
+# Flaga -p 3000 wymusza port 3000
+exec "bundle exec foreman start -f Procfile.dev -p 3000"

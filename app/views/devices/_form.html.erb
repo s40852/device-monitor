@@ -1,0 +1,60 @@
+<%= form_with model: device, style: "background: var(--bg-card); padding: 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);" do |f| %>
+  <div style="margin-bottom: 20px;">
+    <%= f.label :name, "Nazwa:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.text_field :name, style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main);" %>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <%= f.label :ip_address, "Adres IP:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.text_field :ip_address, placeholder: "192.168.1.100", style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main); font-family: monospace;" %>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <%= f.label :location, "Lokalizacja:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.text_field :location, placeholder: "Serwerownia A, Rack 3", style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main);" %>
+  </div>
+
+  <!-- Wybór z listy LUB dodanie nowej -->
+  <div style="margin-bottom: 20px; padding: 20px; background: var(--bg-body); border-radius: var(--radius-md);">
+    <%= f.label :device_category_id, "Kategoria:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.collection_select :device_category_id, Category.all, :id, :name, { include_blank: 'Wybierz z listy...' }, style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); margin-bottom: 15px;" %>
+
+    <div style="text-align: center; color: var(--text-muted); margin-bottom: 15px; font-size: 0.9rem;">— lub —</div>
+
+    <%= label_tag "device[new_category_name]", "Dodaj nową kategorię:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= text_field_tag "device[new_category_name]", "", placeholder: "np. Raspberry Pi", style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main);" %>
+    <small style="color: var(--text-muted); display: block; margin-top: 5px;">Jeśli wypełnisz to pole, kategoria z listy powyżej zostanie zignorowana.</small>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <%= f.label :status, "Status:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.select :status, [['Aktywny', 'active'], ['Nieaktywny', 'inactive']], {}, style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main);" %>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <%= f.label :description, "Opis:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.text_area :description, rows: 4, style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main);" %>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <%= f.label :group_ids, "Grupy:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
+      <%= f.collection_check_boxes :group_ids, Group.all, :id, :name do |b| %>
+        <div style="display: flex; align-items: center; padding: 8px; background: var(--bg-body); border-radius: var(--radius-md);">
+          <%= b.check_box style: "margin-right: 8px;" %>
+          <%= b.label style: "color: var(--text-main); cursor: pointer;" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 30px;">
+    <%= f.label :ping_interval, "Sprawdzaj co (sekundy):", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.number_field :ping_interval, in: 1..3600, style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main);" %>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <%= f.submit "Zapisz", class: "btn", style: "padding: 12px 24px; background: var(--primary); color: white; border: none;" %>
+    <%= link_to "Anuluj", devices_path, class: "btn", style: "padding: 12px 24px; background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border-light);" %>
+  </div>
+<% end %>

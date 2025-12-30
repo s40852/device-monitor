@@ -1,0 +1,9 @@
+<%= form_with model: group, style: "background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" do |f| %>
+  <div style="margin-bottom: 15px;">
+    <%= f.label :name, "Nazwa grupy:", style: "display: block; margin-bottom: 5px; font-weight: bold;" %>
+    <%= f.text_field :name, style: "width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 3px;" %>
+  </div>
+
+  <%= f.submit "Zapisz", style: "padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;" %>
+  <%= link_to "Anuluj", groups_path, style: "margin-left: 10px; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 5px;" %>
+<% end %>

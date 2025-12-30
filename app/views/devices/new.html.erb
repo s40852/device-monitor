@@ -1,0 +1,7 @@
+<div style="padding: 20px; max-width: 600px; margin: 0 auto;">
+  <%= link_to "Powrót do Dashboardu", root_path, style: "text-decoration: none; color: #667eea; margin-right: 15px;" %>
+  <%= link_to "Urządzenia", devices_path, style: "text-decoration: none; color: #667eea;" %>
+  <h1>Nowe urządzenie</h1>
+  
+  <%= render "form", device: @device %>
+</div>

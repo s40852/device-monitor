@@ -1,0 +1,34 @@
+<%= form_with model: category, style: "background: var(--bg-card); padding: 30px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);" do |f| %>
+  <div style="margin-bottom: 20px;">
+    <%= f.label :name, "Nazwa kategorii:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <%= f.text_field :name, style: "width: 100%; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main);" %>
+  </div>
+
+  <div style="margin-bottom: 30px;">
+    <%= f.label :color, "Kolor etykiety:", style: "display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main);" %>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <%= f.color_field :color, id: 'color-picker', style: "width: 50px; height: 50px; padding: 0; border: none; background: none; cursor: pointer;" %>
+      <%= f.text_field :color, id: 'color-text', style: "width: 100px; padding: 12px; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-body); color: var(--text-main); font-family: monospace;" %>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <%= f.submit "Zapisz", class: "btn", style: "padding: 12px 24px; background: var(--primary); color: white; border: none;" %>
+    <%= link_to "Anuluj", categories_path, class: "btn", style: "padding: 12px 24px; background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border-light);" %>
+  </div>
+<% end %>
+
+<script>
+  const colorPicker = document.getElementById('color-picker');
+  const colorText = document.getElementById('color-text');
+
+  // Aktualizuj pole tekstowe, gdy zmieni się próbnik
+  colorPicker.addEventListener('input', (event) => {
+    colorText.value = event.target.value;
+  });
+
+  // Aktualizuj próbnik, gdy zmieni się pole tekstowe
+  colorText.addEventListener('input', (event) => {
+    colorPicker.value = event.target.value;
+  });
+</script>

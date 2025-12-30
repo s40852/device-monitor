@@ -1,0 +1,117 @@
+<div style="padding: 40px; max-width: 1400px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+    <div>
+      <h1 style="margin: 0; font-size: 2rem; font-weight: 700;">Mapa Sieci</h1>
+      <p style="margin: 5px 0 0 0; color: var(--text-muted);">Wizualizacja topologii sieci</p>
+    </div>
+    <%= link_to "Powrót", root_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+  </div>
+  
+  <div class="card" style="padding: 30px; margin-bottom: 30px;">
+    <canvas id="networkMap" width="1200" height="600" style="width: 100%; height: auto;"></canvas>
+  </div>
+  
+  <!-- Dynamiczna Legenda -->
+  <div class="card" style="padding: 20px;">
+    <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 1rem; color: var(--text-muted);">Legenda:</h3>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <!-- Statusy -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="display: inline-block; width: 12px; height: 12px; background: #28a745; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #28a745;"></span>
+        <span style="font-size: 0.9rem;">Aktywne (Zielona obwódka)</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="display: inline-block; width: 12px; height: 12px; background: #dc3545; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #dc3545;"></span>
+        <span style="font-size: 0.9rem;">Nieaktywne (Czerwona obwódka)</span>
+      </div>
+
+      <!-- Kategorie z bazy -->
+      <% Category.all.each do |category| %>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="display: inline-block; width: 12px; height: 12px; background: <%= category.color %>; border-radius: 50%;"></span>
+          <span style="font-size: 0.9rem;"><%= category.name %></span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('networkMap');
+const ctx = canvas.getContext('2d');
+
+// Pobieramy dane przygotowane w kontrolerze
+const devices = <%= raw @devices_json %>;
+
+// Pozycjonowanie urządzeń w okręgu
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+const radius = 250;
+
+// Funkcja rysująca
+function draw() {
+  // Czyste tło
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Centrum (CORE)
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, 40, 0, 2 * Math.PI);
+  ctx.fillStyle = '#343a40';
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Inter, Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('CORE', centerX, centerY);
+
+  devices.forEach((device, index) => {
+    const angle = (index / devices.length) * 2 * Math.PI;
+    const x = centerX + radius * Math.cos(angle);
+    const y = centerY + radius * Math.sin(angle);
+
+    // Rysuj linię do centrum
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = '#e9ecef';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Rysuj urządzenie
+    ctx.beginPath();
+    ctx.arc(x, y, 25, 0, 2 * Math.PI);
+
+    // Kolor wypełnienia z bazy danych!
+    ctx.fillStyle = device.color;
+    ctx.fill();
+
+    // Obwódka oznaczająca status
+    ctx.strokeStyle = device.status === 'active' ? '#28a745' : '#dc3545';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Nazwa urządzenia
+    ctx.fillStyle = '#212529';
+    ctx.font = '600 12px Inter, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(device.name, x, y - 40);
+
+    // IP
+    if (device.ip_address) {
+      ctx.fillStyle = '#6c757d';
+      ctx.font = '10px monospace';
+      ctx.fillText(device.ip_address, x, y + 45);
+    }
+  });
+}
+
+// Rysuj od razu
+draw();
+
+// Opcjonalnie: przerysowuj przy zmianie rozmiaru okna (responsywność)
+window.addEventListener('resize', draw);
+</script>

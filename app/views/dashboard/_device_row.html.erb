@@ -1,0 +1,30 @@
+<tr id="device-<%= device.id %>" style="transition: background-color 0.2s;">
+  <td>
+    <div style="font-weight: 500; color: var(--text-main);"><%= device.name %></div>
+    <div style="font-size: 0.75rem; color: var(--text-muted);"><%= device.category_name || 'Brak kategorii' %></div>
+  </td>
+  <td style="font-family: monospace; color: var(--text-main); font-size: 0.9rem;"><%= device.ip_address || '-' %></td>
+  <td style="color: var(--text-muted);"><%= device.location || '-' %></td>
+  <td>
+    <% status_color = device.status == 'active' ? 'var(--success)' : 'var(--danger)' %>
+    <% bg_color = device.status == 'active' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)' %>
+
+    <span id="status-<%= device.id %>" style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; color: <%= status_color %>; background-color: <%= bg_color %>;">
+      <span style="width: 6px; height: 6px; border-radius: 50%; background-color: <%= status_color %>; margin-right: 6px;"></span>
+      <%= device.status_pl %>
+    </span>
+  </td>
+  <td style="text-align: right;">
+    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+      <% if device.ip_address.present? %>
+        <!-- Uzywamy button_to z data: { turbo: false } dla pewnosci -->
+        <%= button_to "Ping", ping_device_path(device.id),
+            method: :post,
+            class: "btn",
+            style: "padding: 6px 12px; font-size: 0.75rem; background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border-light); cursor: pointer;",
+            data: { turbo: false } %>
+      <% end %>
+      <%= link_to "Szczegóły", device_path(device), class: "btn", style: "padding: 6px 12px; font-size: 0.75rem; background: var(--primary); color: white; border: none;" %>
+    </div>
+  </td>
+</tr>

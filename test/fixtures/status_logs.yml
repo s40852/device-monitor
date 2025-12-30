@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  device: one
+  old_status: MyString
+  new_status: MyString
+  changed_at: 2025-12-08 12:46:13
+
+two:
+  device: two
+  old_status: MyString
+  new_status: MyString
+  changed_at: 2025-12-08 12:46:13

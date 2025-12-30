@@ -1,0 +1,36 @@
+/* Dark mode compatible styles */
+table {
+  background: var(--card-bg) !important;
+}
+
+tr {
+  background: var(--card-bg) !important;
+}
+
+thead tr {
+  background: var(--bg-secondary) !important;
+}
+
+tbody tr:hover {
+  background: var(--table-hover) !important;
+}
+
+input, select, textarea {
+  background: var(--input-bg) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+div[style*="background: white"],
+div[style*="background:white"] {
+  background: var(--card-bg) !important;
+}
+
+p, h1, h2, h3, td, th {
+  color: var(--text-primary) !important;
+}
+
+canvas {
+  background: var(--card-bg) !important;
+  border-radius: 5px;
+}

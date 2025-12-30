@@ -1,0 +1,91 @@
+<div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+  <%= link_to "Powrót do Dashboardu", root_path, style: "text-decoration: none; color: #667eea; margin-right: 15px;" %>
+  <%= link_to "Urządzenia", devices_path, style: "text-decoration: none; color: #667eea; margin-bottom: 20px; display: inline-block;" %>
+  
+  <div style="background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
+    <h1><%= @device.name %></h1>
+    <p><strong>Kategoria:</strong> <span style="padding: 5px 10px; background: #667eea; color: white; border-radius: 3px;"><%= @device.category_name || 'Brak' %></span></p>
+    <p><strong>Adres IP:</strong> <span style="font-family: monospace; background: #f8f9fa; padding: 5px 10px; border-radius: 3px;"><%= @device.ip_address %></span></p>
+    <p><strong>Lokalizacja:</strong> <%= @device.location %></p>
+    <p><strong>Status:</strong> <span style="padding: 5px 10px; background: <%= @device.status == 'active' ? '#28a745' : '#dc3545' %>; color: white; border-radius: 3px;"><%= @device.status_pl %></span></p>
+    <p><strong>Opis:</strong> <%= @device.description %></p>
+
+    <% if @device.groups.any? %>
+      <div style="margin-bottom: 15px;">
+        <strong>Grupy:</strong>
+        <% @device.groups.each do |group| %>
+          <span style="padding: 5px 10px; background: #17a2b8; color: white; border-radius: 15px; font-size: 12px; margin-left: 5px;"><%= group.name %></span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= link_to "Edytuj", edit_device_path(@device), style: "padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin-right: 10px;" %>
+    <%= button_to "Usuń", device_path(@device), method: :delete, data: { confirm: "Czy na pewno?" }, style: "display: inline; padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;" %>
+  </div>
+  
+  <h2>Historia statusu</h2>
+  <% if @device.status_logs.any? %>
+    <div style="background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
+      <%
+         # Proste tlumaczenie dla logow
+         status_map = { 'active' => 'Działa', 'inactive' => 'Wyłączony' }
+      %>
+      <% @device.status_logs.order(changed_at: :desc).limit(10).each do |log| %>
+        <div style="padding: 10px; border-bottom: 1px solid #eee;">
+          <span style="color: #6c757d;"><%= log.changed_at.strftime('%Y-%m-%d %H:%M:%S') %></span> - 
+          Status zmieniony z <span style="padding: 3px 8px; background: <%= log.old_status == 'active' ? '#28a745' : '#dc3545' %>; color: white; border-radius: 3px; font-size: 12px;"><%= status_map[log.old_status] || log.old_status %></span>
+          na <span style="padding: 3px 8px; background: <%= log.new_status == 'active' ? '#28a745' : '#dc3545' %>; color: white; border-radius: 3px; font-size: 12px;"><%= status_map[log.new_status] || log.new_status %></span>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p style="color: #6c757d;">Brak historii zmian statusu.</p>
+  <% end %>
+  
+  <h2>Metryki</h2>
+  <% if @device.metrics.any? %>
+    <% @device.metrics.each do |metric| %>
+      <div style="background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <h3><%= metric.name %> (<%= metric.unit %>)</h3>
+        <p><%= metric.description %></p>
+        <p><strong>Ostatnia wartość:</strong> <%= metric.metric_values.order(recorded_at: :desc).first&.value || 'Brak' %> <%= metric.unit %></p>
+        <%= link_to "Dodaj alert", new_metric_alert_path(metric), style: "display: inline-block; padding: 8px 16px; background: #ffc107; color: white; text-decoration: none; border-radius: 3px; margin-top: 10px;" %>
+        <canvas id="chart-<%= metric.id %>" style="max-height: 300px; margin-top: 20px;"></canvas>
+      </div>
+    <% end %>
+  <% else %>
+    <p style="color: #6c757d;">Brak metryk dla tego urządzenia.</p>
+  <% end %>
+  
+  <script>
+  <% @device.metrics.each do |metric| %>
+    <% values = metric.metric_values.order(recorded_at: :asc).last(20) %>
+    <% if values.any? %>
+      new Chart(document.getElementById('chart-<%= metric.id %>'), {
+        type: 'line',
+        data: {
+          labels: <%= values.map { |v| v.recorded_at.strftime('%H:%M') }.to_json.html_safe %>,
+          datasets: [{
+            label: '<%= metric.name %>',
+            data: <%= values.map(&:value).to_json.html_safe %>,
+            borderColor: '#667eea',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true },
+            title: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    <% end %>
+  <% end %>
+  </script>
+</div>

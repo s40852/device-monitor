@@ -1,0 +1,90 @@
+<div style="padding: 40px; max-width: 1400px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+    <div>
+      <h1 style="margin: 0; font-size: 2rem; font-weight: 700;">Centrum Alertów</h1>
+      <p style="margin: 5px 0 0 0; color: var(--text-muted);">Zarządzanie incydentami i powiadomieniami</p>
+    </div>
+    <%= link_to "Powrót", root_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+  </div>
+  
+  <!--
+    SEKCJA AKTYWNE
+    Lista bieżących incydentów wymagających uwagi administratora
+  -->
+  <div style="margin-bottom: 40px;">
+    <h2 style="border-bottom: 2px solid var(--danger); padding-bottom: 10px; margin-bottom: 20px; color: var(--danger); font-size: 1.25rem;">
+      Aktywne Incydenty (<%= @active_alerts.count %>)
+    </h2>
+
+    <% if @active_alerts.any? %>
+      <div style="display: grid; gap: 15px;">
+        <% @active_alerts.each do |alert| %>
+          <!-- Karta alertu -->
+          <div style="background: rgba(239, 68, 68, 0.1); border-left: 5px solid var(--danger); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 style="margin: 0 0 5px 0; color: var(--danger); font-size: 1.1rem;">
+                <%= alert.metric.device.name %>: <%= alert.metric.name %>
+              </h3>
+              <p style="margin: 0; color: var(--text-main);">
+                <strong>Problem:</strong> <%= alert.message %>
+              </p>
+              <p style="margin: 5px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">
+                Wykryto: <%= alert.triggered_at.strftime('%Y-%m-%d %H:%M:%S') %> (<%= time_ago_in_words(alert.triggered_at) %> temu)
+              </p>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <%= button_to "Rozwiąż", resolve_alert_path(alert), method: :patch, class: "btn", style: "padding: 8px 16px; background: var(--success); color: white; border: none;" %>
+              <%= link_to "Szczegóły", device_path(alert.metric.device), class: "btn", style: "padding: 8px 16px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <!-- Stan idealny -->
+      <div style="background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 40px; border-radius: var(--radius-lg); text-align: center; border: 1px solid rgba(16, 185, 129, 0.2);">
+        <h3 style="margin: 0 0 10px 0; font-size: 1.5rem;">Brak aktywnych incydentów</h3>
+        <p style="margin: 0; opacity: 0.9;">Wszystkie monitorowane systemy działają poprawnie.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!--
+    SEKCJA HISTORIA
+    Archiwum rozwiązanych problemów
+  -->
+  <div>
+    <h2 style="border-bottom: 2px solid var(--border-light); padding-bottom: 10px; margin-bottom: 20px; color: var(--text-muted); font-size: 1.25rem;">
+      Historia Rozwiązanych (<%= @resolved_alerts.count %>)
+    </h2>
+
+    <% if @resolved_alerts.any? %>
+      <div class="card" style="overflow: hidden;">
+        <table style="width: 100%;">
+          <thead>
+            <tr style="background: var(--bg-body);">
+              <th style="text-align: left;">Urządzenie</th>
+              <th style="text-align: left;">Problem</th>
+              <th style="text-align: left;">Wykryto</th>
+              <th style="text-align: right;">Akcje</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @resolved_alerts.each do |alert| %>
+              <tr>
+                <td style="font-weight: 600;"><%= alert.metric.device.name %></td>
+                <td><%= alert.message %></td>
+                <td style="color: var(--text-muted); font-family: monospace;"><%= alert.triggered_at.strftime('%Y-%m-%d %H:%M') %></td>
+                <td style="text-align: right;">
+                  <%= button_to "Usuń trwale", alert_path(alert), method: :delete, data: { confirm: "Czy na pewno usunąć ten wpis z historii?" }, style: "color: var(--danger); background: none; border: none; cursor: pointer; text-decoration: underline; font-size: 0.85rem;" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p style="color: var(--text-muted); text-align: center; padding: 20px;">Brak historii alertów.</p>
+    <% end %>
+  </div>
+</div>

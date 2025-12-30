@@ -1,0 +1,129 @@
+<%= turbo_stream_from "devices" %>
+
+<div style="padding: 40px; max-width: 1400px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+    <div>
+      <h1 style="margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.025em;">Dashboard</h1>
+      <p style="margin: 5px 0 0 0; color: var(--text-muted);">Monitorowanie infrastruktury w czasie rzeczywistym</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <%= link_to "Dodaj urządzenie", new_device_path, class: "btn", style: "padding: 10px 20px; background: var(--primary); color: white;" %>
+    </div>
+  </div>
+  
+  <!-- Statystyki (Cards) -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 40px;">
+
+    <div class="card" style="padding: 24px; border-left: 4px solid var(--primary);">
+      <h3 style="margin: 0; font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Wszystkie urządzenia</h3>
+      <p style="margin: 10px 0 0 0; font-size: 2.5rem; font-weight: 700; color: var(--text-main);"><%= @total_devices %></p>
+    </div>
+    
+    <div class="card" style="padding: 24px; border-left: 4px solid var(--success);">
+      <h3 style="margin: 0; font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Aktywne</h3>
+      <p style="margin: 10px 0 0 0; font-size: 2.5rem; font-weight: 700; color: var(--success);"><%= @active_devices %></p>
+    </div>
+    
+    <div class="card" style="padding: 24px; border-left: 4px solid var(--danger);">
+      <h3 style="margin: 0; font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Nieaktywne</h3>
+      <p style="margin: 10px 0 0 0; font-size: 2.5rem; font-weight: 700; color: var(--danger);"><%= @inactive_devices %></p>
+    </div>
+    
+    <div class="card" style="padding: 24px; border-left: 4px solid var(--info);">
+      <h3 style="margin: 0; font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Dostępność Sieci</h3>
+      <p style="margin: 10px 0 0 0; font-size: 2.5rem; font-weight: 700; color: var(--info);"><%= @network_uptime %>%</p>
+    </div>
+  </div>
+  
+  <!-- Nawigacja (Pills) -->
+  <div style="margin-bottom: 40px; display: flex; gap: 12px; flex-wrap: wrap;">
+    <%= link_to "Wszystkie urządzenia", devices_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+    <%= link_to "Zarządzaj grupami", groups_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+    <%= link_to "Kategorie", categories_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+    <%= link_to "Analityka", analytics_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+    <%= link_to "Alerty", alerts_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+    <%= link_to "Mapa sieci", network_map_path, class: "btn", style: "padding: 10px 20px; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light);" %>
+  </div>
+  
+  <!-- Wyszukiwarka -->
+  <div style="margin-bottom: 24px;">
+    <input type="text" id="searchInput" placeholder="Szukaj urządzenia (nazwa, IP, lokalizacja)..."
+           style="width: 100%; padding: 16px; border: 1px solid var(--border-light); border-radius: var(--radius-lg); font-size: 1rem; background: var(--bg-card); color: var(--text-main); box-shadow: var(--shadow-sm); outline: none;"
+           onkeyup="filterDevices()">
+  </div>
+  
+  <!-- Lista urządzeń -->
+  <div class="card" style="overflow: hidden;">
+    <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="margin: 0; font-size: 1.125rem; font-weight: 600;">Lista urządzeń</h2>
+      <span style="font-size: 0.875rem; color: var(--text-muted);"><%= Device.count %> urządzeń</span>
+    </div>
+
+    <table style="width: 100%;">
+      <thead>
+        <tr style="background: var(--bg-body);">
+          <th>Nazwa</th>
+          <th>IP</th>
+          <th>Lokalizacja</th>
+          <th>Status</th>
+          <th style="text-align: right;">Akcje</th>
+        </tr>
+      </thead>
+      <tbody id="devices-list">
+        <%= render partial: "device_row", collection: Device.all, as: :device %>
+      </tbody>
+    </table>
+    
+    <% if Device.count == 0 %>
+      <div style="text-align: center; padding: 60px; color: var(--text-muted);">
+        <p style="font-size: 1.1rem;">Brak urządzeń w systemie.</p>
+        <%= link_to "Dodaj pierwsze urządzenie", new_device_path, style: "color: var(--primary); font-weight: 600;" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+// Przypisujemy funkcje do obiektu window, zeby byly dostepne globalnie
+window.filterDevices = function() {
+  const input = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('tbody tr');
+  
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(input) ? '' : 'none';
+  });
+}
+
+window.pingDevice = function(deviceId) {
+  // Znajdz przycisk, ktory zostal klikniety
+  // Uzywamy event.target, ale musimy byc ostrozni, bo to moze byc wewnetrzny element
+  const button = event.target.closest('button');
+  if (!button) return;
+
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = '...';
+  
+  fetch(`/dashboard/ping/${deviceId}`, {
+    method: 'POST',
+    headers: {
+      'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    button.disabled = false;
+    button.textContent = originalText;
+    console.log('Ping result:', data);
+  })
+  .catch(error => {
+    console.error('Błąd:', error);
+    button.disabled = false;
+    button.textContent = originalText;
+    alert('Wystąpił błąd podczas pingowania.');
+  });
+}
+</script>

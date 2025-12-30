@@ -1,0 +1,8 @@
+<h1>⚠️ Alert wyzwolony!</h1>
+
+<p><strong>Urządzenie:</strong> <%= @device.name %></p>
+<p><strong>Metryka:</strong> <%= @metric.name %></p>
+<p><strong>Wiadomość:</strong> <%= @alert.message %></p>
+<p><strong>Czas:</strong> <%= @alert.triggered_at.strftime('%Y-%m-%d %H:%M:%S') %></p>
+
+<p>Sprawdź szczegóły w systemie Device Monitor.</p>

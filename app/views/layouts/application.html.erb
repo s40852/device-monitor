@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Device Monitor" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Device Monitor">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "dark_mode", "data-turbo-track": "reload" %>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts: Inter (Standard w nowoczesnym UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      :root {
+        /* Nowoczesna paleta kolorów (Modern Stack) */
+        --primary: #4f46e5;       /* Indigo 600 */
+        --primary-hover: #4338ca; /* Indigo 700 */
+        --success: #10b981;       /* Emerald 500 */
+        --danger: #ef4444;        /* Red 500 */
+        --warning: #f59e0b;       /* Amber 500 */
+        --info: #3b82f6;          /* Blue 500 */
+
+        /* Tła i teksty */
+        --bg-body: #f3f4f6;       /* Cool Gray 100 */
+        --bg-card: #ffffff;
+        --text-main: #111827;     /* Gray 900 */
+        --text-muted: #6b7280;    /* Gray 500 */
+        --border-light: #e5e7eb;  /* Gray 200 */
+
+        /* Cienie (Soft Shadows) */
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+        /* Zaokrąglenia */
+        --radius-md: 0.5rem;      /* 8px */
+        --radius-lg: 0.75rem;     /* 12px */
+        --radius-xl: 1rem;        /* 16px */
+      }
+      
+      /* Tryb ciemny (Dark Mode) - dopracowany */
+      body.dark-mode {
+        --bg-body: #111827;       /* Gray 900 */
+        --bg-card: #1f2937;       /* Gray 800 */
+        --text-main: #f9fafb;     /* Gray 50 */
+        --text-muted: #9ca3af;    /* Gray 400 */
+        --border-light: #374151;  /* Gray 700 */
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+      }
+      
+      body {
+        background: var(--bg-body);
+        color: var(--text-main);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        margin: 0;
+        transition: background 0.3s ease, color 0.3s ease;
+      }
+
+      /* Globalne style dla kart */
+      .card {
+        background: var(--bg-card);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-light);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      /* Przyciski (Modern Buttons) */
+      button, .btn {
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+        border-radius: var(--radius-md);
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+
+      button:hover, .btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(110%);
+      }
+
+      button:active, .btn:active {
+        transform: translateY(0);
+      }
+
+      /* Tabele (Clean Tables) */
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      th {
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      td {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-main);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Linki */
+      a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      
+      a:hover {
+        color: var(--primary-hover);
+      }
+
+      /* Przełącznik trybu ciemnego */
+      .dark-mode-toggle {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        padding: 12px 24px;
+        background: var(--bg-card);
+        color: var(--text-main);
+        border: 1px solid var(--border-light);
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Flash Messages (Powiadomienia) */
+      .flash-messages {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        width: 90%;
+        max-width: 600px;
+      }
+
+      .flash {
+        padding: 15px 20px;
+        margin-bottom: 10px;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        color: white;
+        font-weight: 500;
+        animation: slideDown 0.3s ease-out;
+      }
+
+      .flash.notice { background-color: var(--success); }
+      .flash.alert { background-color: var(--danger); }
+
+      @keyframes slideDown {
+        from { transform: translateY(-100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()" id="darkModeBtn">
+      <span id="darkModeText">Tryb ciemny</span>
+    </button>
+
+    <!-- Sekcja powiadomień -->
+    <div class="flash-messages">
+      <% flash.each do |key, value| %>
+        <div class="flash <%= key %>">
+          <%= value %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= yield %>
+    
+    <script>
+      function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+
+        const text = document.getElementById('darkModeText');
+
+        if (isDark) {
+          text.textContent = 'Tryb jasny';
+        } else {
+          text.textContent = 'Tryb ciemny';
+        }
+
+        localStorage.setItem('darkMode', isDark);
+      }
+      
+      // Załaduj preferencje
+      if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('darkModeText').textContent = 'Tryb jasny';
+      }
+
+      // Automatyczne ukrywanie powiadomień po 5 sekundach
+      setTimeout(() => {
+        const flashes = document.querySelectorAll('.flash');
+        flashes.forEach(flash => {
+          flash.style.transition = 'opacity 0.5s ease';
+          flash.style.opacity = '0';
+          setTimeout(() => flash.remove(), 500);
+        });
+      }, 5000);
+    </script>
+  </body>
+</html>

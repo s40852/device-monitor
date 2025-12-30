@@ -1,0 +1,266 @@
+<div style="padding: 20px; max-width: 1600px; margin: 0 auto;">
+  <%= link_to "Powrót do Dashboardu", root_path, style: "text-decoration: none; color: #667eea; margin-bottom: 20px; display: inline-block;" %>
+  
+  <h1 style="margin-bottom: 30px;">Analityka i Wykresy</h1>
+
+  <!-- NOWA SEKCJA: Stan Serwera -->
+  <div style="background: #2d3436; color: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); margin-bottom: 30px;">
+    <h2 style="margin-top: 0; border-bottom: 1px solid #636e72; padding-bottom: 10px; margin-bottom: 20px;">Stan Serwera Monitorującego</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+
+      <div style="text-align: center;">
+        <div style="font-size: 14px; color: #b2bec3;">CPU Load</div>
+        <div style="font-size: 24px; font-weight: bold; color: <%= @server_stats[:cpu] > 80 ? '#ff7675' : '#55efc4' %>;">
+          <%= @server_stats[:cpu] %>%
+        </div>
+        <div style="width: 100%; background: #636e72; height: 6px; border-radius: 3px; margin-top: 5px;">
+          <div style="width: <%= @server_stats[:cpu] %>%; background: <%= @server_stats[:cpu] > 80 ? '#ff7675' : '#55efc4' %>; height: 100%; border-radius: 3px;"></div>
+        </div>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="font-size: 14px; color: #b2bec3;">RAM Usage</div>
+        <div style="font-size: 24px; font-weight: bold; color: <%= @server_stats[:ram] > 80 ? '#ff7675' : '#74b9ff' %>;">
+          <%= @server_stats[:ram] %>%
+        </div>
+        <div style="width: 100%; background: #636e72; height: 6px; border-radius: 3px; margin-top: 5px;">
+          <div style="width: <%= @server_stats[:ram] %>%; background: <%= @server_stats[:ram] > 80 ? '#ff7675' : '#74b9ff' %>; height: 100%; border-radius: 3px;"></div>
+        </div>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="font-size: 14px; color: #b2bec3;">Disk Usage</div>
+        <div style="font-size: 24px; font-weight: bold; color: <%= @server_stats[:disk] > 90 ? '#ff7675' : '#a29bfe' %>;">
+          <%= @server_stats[:disk] %>%
+        </div>
+        <div style="width: 100%; background: #636e72; height: 6px; border-radius: 3px; margin-top: 5px;">
+          <div style="width: <%= @server_stats[:disk] %>%; background: <%= @server_stats[:disk] > 90 ? '#ff7675' : '#a29bfe' %>; height: 100%; border-radius: 3px;"></div>
+        </div>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="font-size: 14px; color: #b2bec3;">System Uptime</div>
+        <div style="font-size: 20px; font-weight: bold; color: #ffeaa7;">
+          <%= @server_stats[:uptime] %>
+        </div>
+      </div>
+
+      <div style="text-align: center;">
+        <div style="font-size: 14px; color: #b2bec3;">Stack</div>
+        <div style="font-size: 16px; font-weight: bold; color: #dfe6e9;">
+          Ruby <%= @server_stats[:ruby_version] %> <br> Rails <%= @server_stats[:rails_version] %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Pierwsza linia wykresów -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 20px; margin-bottom: 20px;">
+    
+    <!-- Wykres kołowy - Urządzenia według kategorii -->
+    <div style="background: var(--card-bg); padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h3 style="margin-bottom: 20px;">Urządzenia według kategorii</h3>
+      <canvas id="categoryChart" style="max-height: 300px;"></canvas>
+    </div>
+    
+    <!-- Wykres kołowy - Status urządzeń -->
+    <div style="background: var(--card-bg); padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h3 style="margin-bottom: 20px;">Status urządzeń</h3>
+      <canvas id="statusChart" style="max-height: 300px;"></canvas>
+    </div>
+  </div>
+  
+  <!-- Druga linia wykresów -->
+  <div style="display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 20px;">
+    
+    <!-- Wykres liniowy - Aktywność w ostatnich 7 dniach -->
+    <div style="background: var(--card-bg); padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h3 style="margin-bottom: 20px;">Zmiany statusu w ostatnich 7 dniach</h3>
+      <canvas id="activityChart" style="max-height: 300px;"></canvas>
+    </div>
+  </div>
+  
+  <!-- Trzecia linia wykresów -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 20px; margin-bottom: 20px;">
+    
+    <!-- Wykres słupkowy - Top 5 urządzeń -->
+    <div style="background: var(--card-bg); padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h3 style="margin-bottom: 20px;">Top 5 urządzeń (liczba metryk)</h3>
+      <canvas id="topDevicesChart" style="max-height: 300px;"></canvas>
+    </div>
+    
+    <!-- Wykres słupkowy - Średnie wartości metryk -->
+    <div style="background: var(--card-bg); padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h3 style="margin-bottom: 20px;">Średnie wartości metryk</h3>
+      <canvas id="avgMetricsChart" style="max-height: 300px;"></canvas>
+    </div>
+  </div>
+  
+  <!-- Czwarta linia - Wszystkie metryki w czasie -->
+  <div style="background: var(--card-bg); padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+    <h3 style="margin-bottom: 20px;">Wszystkie metryki w czasie (ostatnie 24h)</h3>
+    <canvas id="allMetricsChart" style="max-height: 400px;"></canvas>
+  </div>
+  
+  <!-- Statystyki tekstowe -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+      <h4 style="margin: 0; opacity: 0.9;">Całkowita liczba metryk</h4>
+      <p style="margin: 10px 0 0 0; font-size: 36px; font-weight: bold;"><%= MetricValue.count %></p>
+    </div>
+    
+    <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+      <h4 style="margin: 0; opacity: 0.9;">Średni uptime</h4>
+      <p style="margin: 10px 0 0 0; font-size: 36px; font-weight: bold;"><%= (@devices_by_status['active'].to_f / Device.count * 100).round(1) %>%</p>
+    </div>
+    
+    <div style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+      <h4 style="margin: 0; opacity: 0.9;">Aktywne alerty</h4>
+      <p style="margin: 10px 0 0 0; font-size: 36px; font-weight: bold;"><%= Alert.where.not(triggered_at: nil).count %></p>
+    </div>
+    
+    <div style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+      <h4 style="margin: 0; opacity: 0.9;">Incydenty (7 dni)</h4>
+      <p style="margin: 10px 0 0 0; font-size: 36px; font-weight: bold;"><%= StatusLog.where('changed_at >= ? AND new_status = ?', 7.days.ago, 'inactive').count %></p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Wykres kategorii (Pie)
+new Chart(document.getElementById('categoryChart'), {
+  type: 'doughnut',
+  data: {
+    labels: <%= raw @devices_by_category.keys.map { |k| k || 'Brak' }.to_json %>,
+    datasets: [{
+      data: <%= raw @devices_by_category.values.to_json %>,
+      backgroundColor: ['#667eea', '#764ba2', '#28a745', '#ffc107', '#dc3545', '#17a2b8']
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' }
+    }
+  }
+});
+
+// Wykres statusu (Pie)
+<%
+  # Tłumaczenie statusów dla wykresu
+  status_labels = @devices_by_status.keys.map do |status|
+    case status
+    when 'active' then 'Działa'
+    when 'inactive' then 'Wyłączony'
+    else 'Nieznany'
+    end
+  end
+%>
+new Chart(document.getElementById('statusChart'), {
+  type: 'pie',
+  data: {
+    labels: <%= raw status_labels.to_json %>,
+    datasets: [{
+      data: <%= raw @devices_by_status.values.to_json %>,
+      backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' }
+    }
+  }
+});
+
+// Wykres aktywności (Line)
+new Chart(document.getElementById('activityChart'), {
+  type: 'line',
+  data: {
+    labels: <%= raw @activity_last_7_days.keys.map { |d| d.strftime('%d.%m') }.to_json %>,
+    datasets: [{
+      label: 'Zmiany statusu',
+      data: <%= raw @activity_last_7_days.values.to_json %>,
+      borderColor: '#667eea',
+      backgroundColor: 'rgba(102, 126, 234, 0.1)',
+      tension: 0.4,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: { beginAtZero: true }
+    }
+  }
+});
+
+// Wykres top urządzeń (Bar)
+new Chart(document.getElementById('topDevicesChart'), {
+  type: 'bar',
+  data: {
+    labels: <%= raw @top_devices.map(&:name).to_json %>,
+    datasets: [{
+      label: 'Liczba metryk',
+      data: <%= raw @top_devices.map { |d| d.metrics_count }.to_json %>,
+      backgroundColor: '#667eea'
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: { beginAtZero: true }
+    }
+  }
+});
+
+// Wykres średnich metryk (Bar)
+new Chart(document.getElementById('avgMetricsChart'), {
+  type: 'bar',
+  data: {
+    labels: <%= raw @avg_metrics.map { |m| "#{m.name} (#{m.unit})" }.to_json %>,
+    datasets: [{
+      label: 'Średnia wartość',
+      data: <%= raw @avg_metrics.map { |m| m.avg_value.to_f.round(2) }.to_json %>,
+      backgroundColor: '#28a745'
+    }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    scales: {
+      x: { beginAtZero: true }
+    }
+  }
+});
+
+// Wykres wszystkich metryk w czasie (Multi-line)
+<% 
+  all_metrics_data = Metric.includes(:metric_values).map do |metric|
+    values = metric.metric_values.where('recorded_at >= ?', 24.hours.ago).order(:recorded_at).last(50)
+    {
+      label: "#{metric.device.name} - #{metric.name}",
+      data: values.map { |v| { x: v.recorded_at.strftime('%H:%M'), y: v.value.to_f } },
+      borderColor: "##{SecureRandom.hex(3)}",
+      tension: 0.4
+    }
+  end
+%>
+
+new Chart(document.getElementById('allMetricsChart'), {
+  type: 'line',
+  data: {
+    datasets: <%= raw all_metrics_data.to_json %>
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: { beginAtZero: true }
+    },
+    plugins: {
+      legend: { position: 'bottom' }
+    }
+  }
+});
+</script>

@@ -1,0 +1,27 @@
+<div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+  <%= link_to "Powrót do grup", groups_path, style: "text-decoration: none; color: #667eea; margin-bottom: 20px; display: inline-block;" %>
+  <h1 style="margin-bottom: 20px;">Urządzenia w grupie: <%= @group.name %></h1>
+
+  <% if @group.devices.any? %>
+    <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+      <thead>
+        <tr style="background: #f8f9fa;">
+          <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">Nazwa</th>
+          <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">IP</th>
+          <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @group.devices.each do |device| %>
+          <tr style="border-bottom: 1px solid #dee2e6;">
+            <td style="padding: 15px;"><%= link_to device.name, device_path(device) %></td>
+            <td style="padding: 15px; font-family: monospace;"><%= device.ip_address %></td>
+            <td style="padding: 15px;"><span style="padding: 5px 10px; background: <%= device.status == 'active' ? '#28a745' : '#dc3545' %>; color: white; border-radius: 3px;"><%= device.status_pl %></span></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>Brak urządzeń w tej grupie.</p>
+  <% end %>
+</div>

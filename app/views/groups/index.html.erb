@@ -1,0 +1,28 @@
+<div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+  <%= link_to "Powrót do Dashboardu", root_path, style: "text-decoration: none; color: #667eea; margin-bottom: 20px; display: inline-block;" %>
+  <h1 style="margin-bottom: 20px;">Grupy urządzeń</h1>
+
+  <%= link_to "Dodaj grupę", new_group_path, style: "display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin-bottom: 20px;" %>
+
+  <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <thead>
+      <tr style="background: #f8f9fa;">
+        <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">Nazwa</th>
+        <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">Liczba urządzeń</th>
+        <th style="padding: 15px; text-align: left; border-bottom: 2px solid #dee2e6;">Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @groups.each do |group| %>
+        <tr style="border-bottom: 1px solid #dee2e6;">
+          <td style="padding: 15px;"><%= link_to group.name, group_path(group) %></td>
+          <td style="padding: 15px;"><%= group.devices.count %></td>
+          <td style="padding: 15px;">
+            <%= link_to "Edytuj", edit_group_path(group), style: "margin-right: 10px; text-decoration: none;" %>
+            <%= button_to "Usuń", group_path(group), method: :delete, data: { confirm: "Czy na pewno?" }, style: "display: inline; border: none; background: none; cursor: pointer; color: #dc3545;" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
