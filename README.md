@@ -48,3 +48,4 @@ Sprawdza czy serwery/routery żyją (ping), rysuje wykresy i krzyczy jak coś pa
 -SolidQueue (do zadań asynchronicznych)
 
 
+# device-monitor
